@@ -10,12 +10,12 @@ import { Field } from "@/components/form";
 import { Camera, Flashlight, Keyboard, QrCode } from "@/components/icons";
 import { Screen } from "@/components/Screen";
 import { Body, Button, Card, Notice, Small, Strong } from "@/components/ui";
-import { WEB_URL } from "@/lib/env";
+import { WEB_SITES } from "@/lib/env";
 import { useOnline } from "@/lib/net";
 import { cleanCheckinToken, NOT_A_CHECKIN_CODE, parseCheckinUrl, SCANNER_OFFLINE } from "@/shared/checkin";
 import { radius, space, useTheme } from "@/theme";
 
-const SITES = [WEB_URL];
+const SITES = WEB_SITES;
 
 export default function CheckInScan() {
   const { colors } = useTheme();

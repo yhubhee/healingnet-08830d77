@@ -13,6 +13,14 @@ describe("check-in links", () => {
     expect(parseCheckinUrl(`https://www.healingnet-08830d77.vercel.app/checkin/${TOKEN}?utm=1`, SITES)).toBe(TOKEN);
     expect(parseCheckinUrl(`  https://HEALINGNET-08830d77.vercel.app/checkin/${TOKEN.toUpperCase()}  `, SITES)).toBe(TOKEN);
   });
+  it("accepts both the new domain and the old address when both are listed", () => {
+    const both = ["https://www.healingnetcare.com", "https://healingnet-08830d77.vercel.app"];
+    expect(parseCheckinUrl(`https://www.healingnetcare.com/checkin/${TOKEN}`, both)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://healingnetcare.com/checkin/${TOKEN}`, both)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://healingnet-08830d77.vercel.app/checkin/${TOKEN}`, both)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://healingnetcare.com.evil.example/checkin/${TOKEN}`, both)).toBeNull();
+    expect(parseCheckinUrl(`https://healingnetcare.com@evil.example/checkin/${TOKEN}`, both)).toBeNull();
+  });
   it("takes the token from the app link", () => {
     expect(parseCheckinUrl(`healingnet://checkin/${TOKEN}`, SITES)).toBe(TOKEN);
     expect(parseCheckinUrl(`healingnet:///checkin/${TOKEN}`, SITES)).toBe(TOKEN);

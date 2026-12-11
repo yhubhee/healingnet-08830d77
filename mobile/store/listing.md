@@ -4,8 +4,7 @@ Draft text for the Google Play listing. Check every line before you paste it: it
 true for the build you upload. Nothing here claims a certification, an approval or a result
 that HealingNet has not got.
 
-Website: `https://healingnet-08830d77.vercel.app` (replace with your own domain if you get one
-before submitting; the privacy and delete-account links must keep working).
+Website: `https://www.healingnetcare.com` (the privacy and delete-account links must keep working).
 
 ## App name (30 characters at most)
 
@@ -55,8 +54,8 @@ GOOD TO KNOW
 • The app does not replace a doctor. The symptom checker gives guidance only. In an emergency, call 112 or go to the nearest hospital.
 • You need an internet connection to book, message and get new results. Your saved appointments, prescriptions and results can be read offline.
 
-Privacy policy: https://healingnet-08830d77.vercel.app/privacy
-Delete your account: https://healingnet-08830d77.vercel.app/delete-account
+Privacy policy: https://www.healingnetcare.com/privacy
+Delete your account: https://www.healingnetcare.com/delete-account
 ```
 
 ## Category
@@ -68,8 +67,8 @@ Delete your account: https://healingnet-08830d77.vercel.app/delete-account
 
 - Email: `[YOUR SUPPORT EMAIL]` (the website currently shows `support.healingnet@gmail.com`; use it only if you check that inbox)
 - Phone: `[YOUR SUPPORT PHONE, optional]`
-- Website: `https://healingnet-08830d77.vercel.app`
-- Privacy policy URL: `https://healingnet-08830d77.vercel.app/privacy`
+- Website: `https://www.healingnetcare.com`
+- Privacy policy URL: `https://www.healingnetcare.com/privacy`
 
 Google shows the email publicly on the listing.
 

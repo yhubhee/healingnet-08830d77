@@ -5,11 +5,11 @@ content* in Play Console, with the reason for each. Google changes the questions
 to time, so the wording on screen may differ: answer what is on screen, using the reasons
 here. You are responsible for the answers being true. If the app changes, change the forms.
 
-Site used below: `https://healingnet-08830d77.vercel.app`
+Site used below: `https://www.healingnetcare.com`
 
 ## 1. Privacy policy
 
-- URL: `https://healingnet-08830d77.vercel.app/privacy`
+- URL: `https://www.healingnetcare.com/privacy`
 - Reason: required for any app that handles personal or health data. The page covers the
   app and the website. **Check:** a lawyer should review it first (see the note at the top
   of `src/pages/Privacy.tsx`).
@@ -110,7 +110,7 @@ offline copy.
 
 ## 6. Account deletion
 
-- Account deletion URL: `https://healingnet-08830d77.vercel.app/delete-account`
+- Account deletion URL: `https://www.healingnetcare.com/delete-account`
 - In-app path to state: **Me → Delete my account**.
 - What to say is deleted: login, contact details, devices, notifications; open
   appointments are cancelled; family members are removed.
