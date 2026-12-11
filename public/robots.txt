@@ -9,4 +9,4 @@ Disallow: /consult/
 Disallow: /complete-signup
 Disallow: /reset-password
 
-Sitemap: https://healingnet-08830d77.vercel.app/sitemap.xml
+Sitemap: https://www.healingnetcare.com/sitemap.xml

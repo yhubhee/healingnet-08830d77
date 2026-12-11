@@ -62,7 +62,7 @@ export const EMERGENCY_LINE = "If this is an emergency, call 112 or go to the ne
 
 export const SUPPORT_EMAIL = "support.healingnet@gmail.com";
 
-export const SITE_URL = "https://healingnet-08830d77.vercel.app";
+export const SITE_URL = "https://www.healingnetcare.com";
 
 // Hospital free trial (the rules live in the app; this only describes them).
 export const TRIAL_INCLUDES = [
