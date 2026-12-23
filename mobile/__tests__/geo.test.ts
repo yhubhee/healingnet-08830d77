@@ -1,6 +1,6 @@
 import {
   addressLine, createLimitedFetch, directionsUrl, distanceKm, distanceShort, distanceText, inNigeria, matchState, reverseUrl, roundCoord,
-  roundedPosition, searchUrl, sortByDistance, toPlace, validPin,
+  roundedPosition, parsePosition, searchAddress, searchUrl, sortByDistance, toPlace, validPin, widerSearches, withoutNo, type Place,
 } from "../shared/geo";
 import { NIGERIAN_STATES } from "../shared/patientProfile";
 
@@ -144,5 +144,50 @@ describe("directions and distance", () => {
   it("joins the address parts that exist", () => {
     expect(addressLine({ address: "12 Aka Road", city: "Uyo", state: "Akwa Ibom" })).toBe("12 Aka Road, Uyo, Akwa Ibom");
     expect(addressLine({ address: " ", city: "Uyo", state: null })).toBe("Uyo");
+  });
+});
+
+describe("an address the map does not know", () => {
+  const typed = "No. 76 aka obot road, Hung Oku, ibesikpo Akwa Ibom state";
+  const area: Place = { label: "Ibesikpo Asutan", lat: 4.9179, lng: 7.9648, address: "", city: "Ibesikpo Asutan", state: "Akwa Ibom" };
+  it("widens the search from the street to the area", () => {
+    expect(widerSearches(typed).map((w) => w.query)).toEqual([
+      "aka obot road, Hung Oku, ibesikpo, Akwa Ibom", "Hung Oku, ibesikpo, Akwa Ibom", "ibesikpo, Akwa Ibom", "Akwa Ibom",
+    ]);
+  });
+  it("finds the area and keeps the street that was typed", async () => {
+    const search = jest.fn(async (q: string) => (q === "ibesikpo, Akwa Ibom" ? [area] : []));
+    const found = await searchAddress(typed, search);
+    expect(found.places).toEqual([area]);
+    expect(found.near).toMatchObject({ street: "No. 76 aka obot road, Hung Oku", area: "ibesikpo", state: "Akwa Ibom" });
+  });
+  it("works without commas, and never leaves the state that was typed", async () => {
+    expect(widerSearches("76 aka obot road ibesikpo akwa ibom").map((w) => w.query)).toContain("ibesikpo, Akwa Ibom");
+    const found = await searchAddress(typed, async (q) => (q === withoutNo(typed) ? [] : [{ ...area, state: "Lagos" }]));
+    expect(found.places).toEqual([]);
+  });
+  it("searches without \"No.\"", async () => {
+    for (const a of ["No. 76 Aka Road, Uyo", "no 76 Aka Road, Uyo", "NO.76 Aka Road, Uyo", "Number 76 Aka Road, Uyo", "#76 Aka Road, Uyo"]) expect(withoutNo(a)).toBe("76 Aka Road, Uyo");
+    expect(withoutNo("Nung Oku, Uyo")).toBe("Nung Oku, Uyo");
+    expect(withoutNo("Kano 5 Road")).toBe("Kano 5 Road");
+    const search = jest.fn(async () => [area]);
+    await searchAddress("No. 76 Aka Road, Uyo", search);
+    expect(search).toHaveBeenCalledWith("76 Aka Road, Uyo");
+  });
+  it("does not widen when the address is found", async () => {
+    const search = jest.fn(async () => [area]);
+    expect((await searchAddress("Aka Road, Uyo", search)).near).toBeNull();
+    expect(search).toHaveBeenCalledTimes(1);
+  });
+  it("reads a pasted position or full Google Maps link", () => {
+    const p = { lat: 4.95, lng: 7.96 };
+    expect(parsePosition("4.95, 7.96")).toEqual(p);
+    expect(parsePosition("(4.95, 7.96)")).toEqual(p);
+    expect(parsePosition("https://www.google.com/maps/place/X/@4.1,7.1,17z/data=!3m1!4b1!4m6!3d4.95!4d7.96")).toEqual(p);
+    expect(parsePosition("https://www.google.com/maps?q=4.95,7.96")).toEqual(p);
+    expect(parsePosition("https://www.google.com/maps/search/?api=1&query=4.95%2C7.96")).toEqual(p);
+    expect(parsePosition("https://www.google.com/maps/@4.95,7.96,17z")).toEqual(p);
+    expect(parsePosition("https://maps.app.goo.gl/abc123")).toBeNull();
+    expect(parsePosition("76 Aka Road, Uyo")).toBeNull();
   });
 });

@@ -1,7 +1,9 @@
 // "Where is your hospital?": put a pin on a map of Nigeria. Three ways: use this device's
-// location (only after confirming you are at the hospital), search for an address, or tap
-// the map and drag the pin. After every change the street, city and state are looked up and
-// filled in; each stays editable. Everything works from the keyboard without the map.
+// location (only after confirming you are at the hospital), search for an address (or paste a
+// Google Maps link or coordinates), or tap the map and drag the pin. The street, city and
+// state at the pin are filled in, but never over an address the hospital typed. When only the
+// area is on the map, we go there without placing a pin, so a rough spot is never saved.
+// Everything works from the keyboard without the map.
 import { useEffect, useId, useRef, useState } from "react";
 import { Loader2, LocateFixed, MapPin, Search } from "lucide-react";
 import {
@@ -10,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { inNigeria, matchState, OUTSIDE_NIGERIA, reversePlace, SEARCH_ATTRIBUTION, searchPlaces, type LatLng, type Place } from "@/lib/geo";
+import { inNigeria, isLink, matchState, OUTSIDE_NIGERIA, parsePosition, reversePlace, SEARCH_ATTRIBUTION, searchAddress, type AreaQuery, type LatLng, type Place } from "@/lib/geo";
 import { NIGERIAN_STATES } from "@/lib/patientProfile";
 import { MapView } from "./MapView";
 
@@ -23,6 +25,7 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
   const uid = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[] | null>(null);
+  const [near, setNear] = useState<AreaQuery | null>(null);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -32,6 +35,10 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
   const latest = useRef(value);
   latest.current = value;
   const lookups = useRef(0);
+  const searches = useRef(0);
+  const handled = useRef("");
+  /** The hospital wrote this address itself, so moving the pin only fills what is empty. */
+  const typed = useRef(!!value.address.trim());
 
   const pin = value.lat !== null && value.lng !== null ? { lat: value.lat, lng: value.lng } : null;
 
@@ -42,8 +49,9 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
     const lat = Number(p.lat.toFixed(6)); const lng = Number(p.lng.toFixed(6));
     const fill = (place: Place | null, base: HospitalPlace): HospitalPlace => ({
       ...base, lat, lng,
-      address: place?.address || base.address, city: place?.city || base.city,
-      state: matchState(place?.state, NIGERIAN_STATES) ?? base.state,
+      ...(typed.current
+        ? { address: base.address, city: base.city || place?.city || "", state: base.state || matchState(place?.state, NIGERIAN_STATES) || "" }
+        : { address: place?.address || base.address, city: place?.city || base.city, state: matchState(place?.state, NIGERIAN_STATES) ?? base.state }),
     });
     onChange(fill(known ?? null, latest.current));
     if (fly) setFocus({ lat, lng, zoom: 16 });
@@ -56,23 +64,50 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
     }).catch(() => { /* the address stays as typed */ });
   }
 
-  async function runSearch(q: string) {
-    if (q.trim().length < 3) { setResults(null); return; }
+  async function runSearch(text: string) {
+    const q = text.trim();
+    if (q.length < 3) { setResults(null); return; }
+    handled.current = q;
+    const mine = ++searches.current;
+    setResults(null); setNear(null);
+    const position = parsePosition(q);
+    if (position || isLink(q)) {
+      setSearching(false);
+      if (position) setPin(position, undefined, true);
+      else setMessage({ tone: "info", text: "That short link doesn't show the position. In Google Maps, press and hold on the hospital until a pin drops, then copy the two numbers it shows (like 5.0377, 7.9128) and paste them here." });
+      return;
+    }
     setSearching(true);
     try {
-      const found = await searchPlaces(q);
-      setResults(found);
-      setMessage(found.length ? null : { tone: "info", text: "Nothing found in Nigeria for that. Try the street and the town, e.g. \"Ikot Ekpene Road, Uyo\"." });
+      const found = await searchAddress(q);
+      if (mine !== searches.current) return; // a newer search has started
+      setResults(found.places); setNear(found.near);
+      setMessage(found.places.length ? null : { tone: "info", text: "Nothing found in Nigeria for that. Try the town or local government area, or paste the hospital's position from Google Maps." });
     } catch {
+      if (mine !== searches.current) return;
       setMessage({ tone: "error", text: "Address search isn't available right now. Tap the map to place the pin instead." });
     }
     setSearching(false);
   }
 
+  function choose(place: Place) {
+    setResults(null);
+    if (!near) { typed.current = false; setPin(place, place, true); return; }
+    // Only the area is known: keep the address as typed and let the hospital place the pin.
+    typed.current = true;
+    lookups.current++;
+    onChange({
+      ...latest.current, lat: null, lng: null, address: near.street, city: place.city || near.area.split(",")[0],
+      state: matchState(near.state ?? place.state, NIGERIAN_STATES) ?? latest.current.state,
+    });
+    setFocus({ lat: place.lat, lng: place.lng, zoom: near.area ? 13 : 9 });
+    setMessage({ tone: "info", text: "We kept your address. Now find your hospital on the map and tap it to place the pin." });
+  }
+
   // Search after a 1-second pause in typing (never on every key press), or at once on Search.
   useEffect(() => {
     if (query.trim().length < 3) return;
-    const t = setTimeout(() => runSearch(query), 1000);
+    const t = setTimeout(() => { if (handled.current !== query.trim()) runSearch(query); }, 1000);
     return () => clearTimeout(t);
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -96,7 +131,7 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
       </div>
 
       <div role="search">
-        <Label htmlFor={`${uid}-q`}>Search for the address or area</Label>
+        <Label htmlFor={`${uid}-q`}>Search for the address, or paste a Google Maps position</Label>
         <div className="flex gap-2">
           <Input id={`${uid}-q`} ref={searchBox} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. Ikot Ekpene Road, Uyo" autoComplete="off"
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(query); } }} />
@@ -104,12 +139,17 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
             {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}<span className="ml-2">Search</span>
           </Button>
         </div>
+        <p className="mt-1 text-xs text-muted-foreground">Tip: leave out "No." and type just the number, street and town, e.g. "76 Aka Road, Uyo".</p>
+        <p className="mt-1 text-xs text-muted-foreground">Not at the hospital, or can't find the street? In Google Maps, press and hold on the hospital, copy the two numbers it shows, and paste them here.</p>
+        {results && results.length > 0 && near && (
+          <p role="status" className="mt-2 text-sm font-medium">That exact address isn't on the map yet, but we found the area. Choose it, then tap your hospital on the map.</p>
+        )}
         {results && results.length > 0 && (
           <ul className="mt-2 divide-y divide-border overflow-hidden rounded-lg border border-border" aria-label="Places found">
             {results.map((r) => (
               <li key={`${r.lat},${r.lng}`}>
                 <button type="button" className="flex w-full items-start gap-2 p-3 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
-                  onClick={() => { setPin(r, r, true); setResults(null); }}>
+                  onClick={() => choose(r)}>
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />{r.label}
                 </button>
               </li>
@@ -130,7 +170,7 @@ export function LocationPicker({ value, onChange, height = 300 }: { value: Hospi
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label htmlFor={`${uid}-address`}>Street address</Label>
-          <Input id={`${uid}-address`} value={value.address} maxLength={300} onChange={(e) => onChange({ ...value, address: e.target.value })} />
+          <Input id={`${uid}-address`} value={value.address} maxLength={300} onChange={(e) => { typed.current = !!e.target.value.trim(); onChange({ ...value, address: e.target.value }); }} />
         </div>
         <div>
           <Label htmlFor={`${uid}-city`}>City or town</Label>

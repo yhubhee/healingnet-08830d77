@@ -178,3 +178,68 @@ export async function reversePlace(p: LatLng): Promise<Place | null> {
   const data = await lookup(reverseUrl(p));
   return toPlace({ ...(data as object), lat: p.lat, lon: p.lng });
 }
+
+// ---- When the exact address is not on the map ----------------------------------------------
+/**
+ * A position the person pasted: "5.0123, 7.9456", or a full Google Maps link. A place's own
+ * position in the link (!3d..!4d..) wins over the middle of the map (@lat,lng).
+ */
+export function parsePosition(text: string): LatLng | null {
+  let t = text.trim();
+  try { t = decodeURIComponent(t); } catch { /* not encoded */ }
+  const n = "(-?\\d{1,3}(?:\\.\\d+)?)";
+  const last = (re: RegExp) => { const all = [...t.matchAll(re)]; return all[all.length - 1]; };
+  const m = /^https?:\/\//i.test(t)
+    ? last(new RegExp(`!3d${n}!4d${n}`, "g"))
+      ?? t.match(new RegExp(`[?&](?:q|query|ll|destination|daddr)=(?:loc:)?${n},[\\s+]*${n}(?![\\d.])`))
+      ?? t.match(new RegExp(`/(?:search|place|dir/)/?${n},[\\s+]*${n}(?![\\d.])`))
+      ?? t.match(new RegExp(`@${n},${n}`))
+    : t.match(/^\(?(-?\d{1,3}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)\)?$/);
+  return m ? { lat: Number(m[1]), lng: Number(m[2]) } : null;
+}
+export const isLink = (text: string) => /^(https?:\/\/|maps\.app\.goo\.gl|goo\.gl)/i.test(text.trim());
+
+export interface AreaQuery { query: string; street: string; area: string; state: string | null }
+
+/**
+ * Wider and wider searches for an address the map does not know: without the house number,
+ * then without the street, down to the town or local government area. `street` is what was
+ * left out, so it can be kept as the hospital's address. At most 4, as each takes a second.
+ */
+export function widerSearches(address: string): AreaQuery[] {
+  let rest = address.trim().replace(/[\s,.]*\bnigeria\b[\s,.]*$/i, "").replace(/[\s,.]*\bstate\b[\s,.]*$/i, "").replace(/[\s,.]+$/, "");
+  let state: string | null = null;
+  for (const count of [3, 2, 1]) {
+    const m = rest.match(new RegExp(`(?:^|[\\s,]+)((?:[^\\s,]+[\\s]+){${count - 1}}[^\\s,]+)$`));
+    const found = m ? matchState(m[1]) : null;
+    if (m && found) { state = found; rest = rest.slice(0, m.index).replace(/[\s,.]+$/, ""); break; }
+  }
+  const parts = rest.split(",").map((p) => p.trim()).filter(Boolean);
+  // Typed without commas: the town is most likely the last words.
+  const words = parts.length === 1 ? parts[0].split(/\s+/) : [];
+  const steps: { street: string; area: string }[] = [];
+  const bare = rest.replace(/^(?:no\.?\s*|number\s*|#\s*|plot\s*|block\s*)?\d+[a-z]?\b[\s,]*/i, "");
+  if (bare && bare !== rest) steps.push({ street: "", area: bare });
+  if (words.length > 1) for (const k of [2, 1]) { if (words.length > k) steps.push({ street: words.slice(0, -k).join(" "), area: words.slice(-k).join(" ") }); }
+  else for (let i = Math.max(1, parts.length - 2); i < parts.length; i++) steps.push({ street: parts.slice(0, i).join(", "), area: parts.slice(i).join(", ") });
+  if (state && rest) steps.push({ street: rest, area: "" });
+  return steps.map((s) => ({ ...s, state, query: [s.area, state].filter(Boolean).join(", ") })).slice(0, 4);
+}
+
+/** "No. 76 Aka Road" -> "76 Aka Road", so "No." can never get in the way of a search. */
+export const withoutNo = (address: string) => address.trim().replace(/(^|[\s,])(?:(?:no|number)\b[.:\s]*|#\s*)(?=\d)/gi, "$1");
+
+export interface AddressSearch { places: Place[]; near: AreaQuery | null }
+
+/** Searches for the address, then for wider areas. `near` is set when only an area was found. */
+export async function searchAddress(query: string, search: (q: string) => Promise<Place[]> = searchPlaces): Promise<AddressSearch> {
+  const exact = await search(withoutNo(query));
+  if (exact.length) return { places: exact, near: null };
+  for (const wider of widerSearches(query)) {
+    const found = await search(wider.query);
+    // A wider search must stay in the state that was typed.
+    const places = wider.state ? found.filter((p) => !p.state || p.state === wider.state) : found;
+    if (places.length) return { places, near: wider.street ? wider : { ...wider, street: query.split(",")[0].trim() } };
+  }
+  return { places: [], near: null };
+}
