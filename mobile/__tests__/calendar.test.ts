@@ -101,7 +101,7 @@ describe("Add to calendar: the order of fallbacks", () => {
 });
 
 describe("the call screen's allowed addresses", () => {
-  const WEB = "https://healingnet-08830d77.vercel.app";
+  const WEB = "https://www.healingnetcare.com";
   it("allows Daily and our own site", () => {
     expect(callMayNavigate("https://healingnet.daily.co/abc123?t=token", WEB)).toBe(true);
     expect(callMayNavigate("https://c.daily.co/call-machine/versioned/x.js", WEB)).toBe(true);
@@ -112,7 +112,7 @@ describe("the call screen's allowed addresses", () => {
   it("sends everything else to the browser", () => {
     for (const url of [
       "https://example.com/", "https://daily.co.evil.example/", "https://evildaily.co/", "http://healingnet.daily.co/room",
-      "https://healingnet.daily.co@evil.example/", "https://healingnet-08830d77.vercel.app.evil.example/", "http://healingnet-08830d77.vercel.app/",
+      "https://healingnet.daily.co@evil.example/", "https://www.healingnetcare.com.evil.example/", "http://www.healingnetcare.com/",
       "intent://scan/#Intent;scheme=zxing;end", "javascript:alert(1)", "file:///etc/hosts", "", null,
     ]) expect(callMayNavigate(url, WEB)).toBe(false);
     expect(opensInBrowser("https://example.com/")).toBe(true);

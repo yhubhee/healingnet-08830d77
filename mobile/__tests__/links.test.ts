@@ -6,7 +6,7 @@ describe("notification URL → app screen", () => {
     expect(screenForUrl("/patient/appointments")).toBe("/(tabs)/visits");
     expect(screenForUrl("/patient/appointments/")).toBe("/(tabs)/visits");
     expect(screenForUrl("/patient/appointments?tab=upcoming")).toBe("/(tabs)/visits");
-    expect(screenForUrl("https://healingnet-08830d77.vercel.app/patient/appointments")).toBe("/(tabs)/visits");
+    expect(screenForUrl("https://www.healingnetcare.com/patient/appointments")).toBe("/(tabs)/visits");
   });
 
   it("opens Prescriptions for prescription links", () => {
@@ -21,7 +21,7 @@ describe("notification URL → app screen", () => {
     expect(screenForUrl("/patient/records")).toBe("/records");
     expect(screenForUrl("/patient/medical-records")).toBe("/records");
     expect(screenForUrl("/patient/letters")).toBe("/letters");
-    expect(screenForUrl("https://healingnet-08830d77.vercel.app/patient/letters?id=1")).toBe("/letters");
+    expect(screenForUrl("https://www.healingnetcare.com/patient/letters?id=1")).toBe("/letters");
     expect(screenForUrl("/patient/messages")).toBe("/(tabs)/messages");
     expect(screenForUrl("/patient/messages/")).toBe("/(tabs)/messages");
   });
@@ -55,7 +55,7 @@ describe("tapping a notification", () => {
 
 describe("QR content builder", () => {
   it("points at the website's verify page for the code", () => {
-    expect(verifyUrl("https://healingnet-08830d77.vercel.app", "HN-7K4P2-9QWXZ")).toBe("https://healingnet-08830d77.vercel.app/verify/HN-7K4P2-9QWXZ");
+    expect(verifyUrl("https://www.healingnetcare.com", "HN-7K4P2-9QWXZ")).toBe("https://www.healingnetcare.com/verify/HN-7K4P2-9QWXZ");
   });
   it("ignores a trailing slash on the website address", () => {
     expect(verifyUrl("https://example.org/", "HN-AAAAA-BBBBB")).toBe("https://example.org/verify/HN-AAAAA-BBBBB");

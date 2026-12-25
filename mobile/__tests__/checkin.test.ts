@@ -3,23 +3,21 @@ import {
   parseCheckinNotes, parseCheckinUrl, parseLookup, parseStatuses, queueLine, visitTodayLine,
 } from "../shared/checkin";
 
-const SITES = ["https://healingnet-08830d77.vercel.app"];
+const SITES = ["https://www.healingnetcare.com"];
 const TOKEN = "abcdefghjkmnp234";
 
 describe("check-in links", () => {
   it("takes the token from our https link", () => {
-    expect(parseCheckinUrl(`https://healingnet-08830d77.vercel.app/checkin/${TOKEN}`, SITES)).toBe(TOKEN);
-    expect(parseCheckinUrl(`https://healingnet-08830d77.vercel.app/checkin/${TOKEN}/`, SITES)).toBe(TOKEN);
-    expect(parseCheckinUrl(`https://www.healingnet-08830d77.vercel.app/checkin/${TOKEN}?utm=1`, SITES)).toBe(TOKEN);
-    expect(parseCheckinUrl(`  https://HEALINGNET-08830d77.vercel.app/checkin/${TOKEN.toUpperCase()}  `, SITES)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://www.healingnetcare.com/checkin/${TOKEN}`, SITES)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://www.healingnetcare.com/checkin/${TOKEN}/`, SITES)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://healingnetcare.com/checkin/${TOKEN}?utm=1`, SITES)).toBe(TOKEN);
+    expect(parseCheckinUrl(`  https://WWW.HealingNetCare.com/checkin/${TOKEN.toUpperCase()}  `, SITES)).toBe(TOKEN);
   });
-  it("accepts both the new domain and the old address when both are listed", () => {
-    const both = ["https://www.healingnetcare.com", "https://healingnet-08830d77.vercel.app"];
-    expect(parseCheckinUrl(`https://www.healingnetcare.com/checkin/${TOKEN}`, both)).toBe(TOKEN);
-    expect(parseCheckinUrl(`https://healingnetcare.com/checkin/${TOKEN}`, both)).toBe(TOKEN);
-    expect(parseCheckinUrl(`https://healingnet-08830d77.vercel.app/checkin/${TOKEN}`, both)).toBe(TOKEN);
-    expect(parseCheckinUrl(`https://healingnetcare.com.evil.example/checkin/${TOKEN}`, both)).toBeNull();
-    expect(parseCheckinUrl(`https://healingnetcare.com@evil.example/checkin/${TOKEN}`, both)).toBeNull();
+  it("accepts our domain with and without www, and nothing that only looks like it", () => {
+    expect(parseCheckinUrl(`https://www.healingnetcare.com/checkin/${TOKEN}`, SITES)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://healingnetcare.com/checkin/${TOKEN}`, SITES)).toBe(TOKEN);
+    expect(parseCheckinUrl(`https://healingnetcare.com.evil.example/checkin/${TOKEN}`, SITES)).toBeNull();
+    expect(parseCheckinUrl(`https://healingnetcare.com@evil.example/checkin/${TOKEN}`, SITES)).toBeNull();
   });
   it("takes the token from the app link", () => {
     expect(parseCheckinUrl(`healingnet://checkin/${TOKEN}`, SITES)).toBe(TOKEN);
@@ -28,14 +26,14 @@ describe("check-in links", () => {
   it("refuses everything that is not ours", () => {
     for (const bad of [
       `https://evil.example/checkin/${TOKEN}`,
-      `http://healingnet-08830d77.vercel.app/checkin/${TOKEN}`, // not https
-      `https://healingnet-08830d77.vercel.app.evil.example/checkin/${TOKEN}`,
-      `https://healingnet-08830d77.vercel.app@evil.example/checkin/${TOKEN}`,
-      `https://healingnet-08830d77.vercel.app/verify/${TOKEN}`,
-      `https://healingnet-08830d77.vercel.app/checkin/${TOKEN}/extra`,
-      "https://healingnet-08830d77.vercel.app/checkin/",
-      "https://healingnet-08830d77.vercel.app/checkin/a b",
-      "https://healingnet-08830d77.vercel.app/checkin/<script>",
+      `http://www.healingnetcare.com/checkin/${TOKEN}`, // not https
+      `https://www.healingnetcare.com.evil.example/checkin/${TOKEN}`,
+      `https://www.healingnetcare.com@evil.example/checkin/${TOKEN}`,
+      `https://www.healingnetcare.com/verify/${TOKEN}`,
+      `https://www.healingnetcare.com/checkin/${TOKEN}/extra`,
+      "https://www.healingnetcare.com/checkin/",
+      "https://www.healingnetcare.com/checkin/a b",
+      "https://www.healingnetcare.com/checkin/<script>",
       `otherapp://checkin/${TOKEN}`,
       "WIFI:S:Hospital;T:WPA;P:secret;;",
       "A1B2C3", // a "Share my records" code is not a check-in code

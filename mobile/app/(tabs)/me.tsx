@@ -14,6 +14,7 @@ import { setSpeedDataEnabled, useScreenReady, useSpeedDataEnabled } from "@/lib/
 import { useFamily } from "@/lib/family";
 import { useSession } from "@/lib/session";
 import { openWeb } from "@/lib/web";
+import { MEDICAL_DISCLAIMER } from "@/shared/triage";
 import { space, useTheme, type ThemeChoice } from "@/theme";
 
 export default function Me() {
@@ -85,6 +86,8 @@ export default function Me() {
         <NavRow icon={Shield} label="Privacy policy" hint="Opens the website" onPress={() => openWeb("/privacy")} />
         <Divider />
         <NavRow icon={FileText} label="Terms" hint="Opens the website" onPress={() => openWeb("/terms")} />
+        <Divider />
+        <Small>{MEDICAL_DISCLAIMER}</Small>
       </Card>
 
       <Card style={{ gap: space.xs }}>

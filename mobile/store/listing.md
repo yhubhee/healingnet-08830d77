@@ -56,6 +56,8 @@ GOOD TO KNOW
 
 Privacy policy: https://www.healingnetcare.com/privacy
 Delete your account: https://www.healingnetcare.com/delete-account
+
+HealingNet is not a medical device and does not replace a doctor's diagnosis. In an emergency, call 112.
 ```
 
 ## Category

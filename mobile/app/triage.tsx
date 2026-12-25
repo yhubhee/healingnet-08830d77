@@ -17,7 +17,7 @@ import { OFFLINE_ACTION, useOnline } from "@/lib/net";
 import { usePatient } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import {
-  addAnswer, ageFromDob, bookingReason, DURATION_CHOICES, EMERGENCY_NUMBER, interviewDone, isEmergency, MAX_COMPLAINT, MAX_QUESTIONS,
+  addAnswer, ageFromDob, bookingReason, DURATION_CHOICES, EMERGENCY_NUMBER, interviewDone, isEmergency, MAX_COMPLAINT, MAX_QUESTIONS, MEDICAL_DISCLAIMER,
   needsAmbulance, SCALE_VALUES, sessionRow, triageErrorText, TRIAGE_UNAVAILABLE, urgencyTone, urgencyWords,
   type Evidence, type NurseResponse, type Question, type Sex,
 } from "@/shared/triage";
@@ -215,6 +215,7 @@ export default function Triage() {
           </Card>
           {age === null && !name ? <Button label="Edit my profile" variant="secondary" onPress={() => router.push("/complete-profile?edit=1")} /> : null}
           <Notice tone="warning" text={`If this is an emergency (chest pain, trouble breathing, heavy bleeding, fainting), call ${EMERGENCY_NUMBER} or go to the nearest hospital now.`} />
+          <Small>{MEDICAL_DISCLAIMER}</Small>
         </>
       ) : null}
 
@@ -316,6 +317,7 @@ export default function Triage() {
 
           <Button label="Book a doctor" icon={CalendarPlus} variant={isEmergency(result) ? "secondary" : "primary"} onPress={() => book(true)} />
           <Button label="Start over" icon={RotateCcw} variant="ghost" onPress={startOver} />
+          <Small>{MEDICAL_DISCLAIMER}</Small>
         </>
       ) : null}
     </Screen>

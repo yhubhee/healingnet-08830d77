@@ -30,6 +30,8 @@ export interface NurseResponse {
 export const MAX_QUESTIONS = 8;
 export const MAX_COMPLAINT = 1500;
 export const EMERGENCY_NUMBER = "112";
+/** Google Play asks health apps to say this. The same sentence ends the store description (store/listing.md). */
+export const MEDICAL_DISCLAIMER = "HealingNet is not a medical device and does not replace a doctor's diagnosis. In an emergency, call 112.";
 
 /** Friendly text for triage-nurse HTTP errors (same as the website). */
 export const TRIAGE_ERRORS: Record<number, string> = {
