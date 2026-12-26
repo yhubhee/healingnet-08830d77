@@ -71,7 +71,7 @@
         {
           "photosPermission": false,
           "cameraPermission": "HealingNet uses the camera to scan a hospital's check-in code, for video visits with your doctor, to take your profile picture, and to photograph a document that proves a family relationship.",
-          "microphonePermission": false
+          "microphonePermission": "HealingNet uses the microphone so your doctor can hear you during a video visit."
         }
       ],
       [
