@@ -43,7 +43,7 @@ Data types collected:
 | Personal info: User IDs | Yes | App functionality, Account management | Required | The account and patient ids. |
 | Health and fitness: Health info | Yes | App functionality | Required | Appointments, prescriptions, lab results, records, letters, symptom checks, allergies, conditions. This is the purpose of the app. |
 | Location: Approximate location | Yes | App functionality | Optional | Only if the user allows it: to show how far hospitals are, and saved with a symptom check. |
-| Location: Precise location | **Check** | App functionality | Optional | The app asks for "while in use" location. If the build requests fine location, answer Yes here as well. Look at the permissions list Play shows for the uploaded bundle. |
+| Location: Precise location | No | - | - | The app only asks for approximate location; the precise permission is blocked in `app.json`. |
 | Messages: Other in-app messages | Yes | App functionality | Optional | Messages between patient and doctor. |
 | Photos and videos: Photos | Yes | App functionality | Optional | A profile picture, only if the user adds one. |
 | App activity: Other user-generated content | Yes | App functionality | Optional | Ratings and comments on visits and pharmacies. |

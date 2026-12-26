@@ -25,6 +25,13 @@
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "plugins": [
@@ -62,7 +69,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "HealingNet uses your photos only to set your profile picture and to send a document that proves a family relationship.",
+          "photosPermission": false,
           "cameraPermission": "HealingNet uses the camera to scan a hospital's check-in code, for video visits with your doctor, to take your profile picture, and to photograph a document that proves a family relationship.",
           "microphonePermission": false
         }
