@@ -60,7 +60,7 @@ export const REASONS = [
 
 export const EMERGENCY_LINE = "If this is an emergency, call 112 or go to the nearest hospital.";
 
-export const SUPPORT_EMAIL = "support.healingnet@gmail.com";
+export const SUPPORT_EMAIL = "support@healingnetcare.com";
 
 export const SITE_URL = "https://www.healingnetcare.com";
 

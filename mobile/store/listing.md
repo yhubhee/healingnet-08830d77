@@ -67,7 +67,7 @@ HealingNet is not a medical device and does not replace a doctor's diagnosis. In
 
 ## Contact details (placeholders: fill in before submitting)
 
-- Email: `[YOUR SUPPORT EMAIL]` (the website currently shows `support.healingnet@gmail.com`; use it only if you check that inbox)
+- Email: `support@healingnetcare.com`
 - Phone: `[YOUR SUPPORT PHONE, optional]`
 - Website: `https://www.healingnetcare.com`
 - Privacy policy URL: `https://www.healingnetcare.com/privacy`

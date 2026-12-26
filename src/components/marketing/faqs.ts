@@ -33,7 +33,7 @@ export const DOCTOR_FAQS: Faq[] = [
 
 export const PAYMENT_FAQS: Faq[] = [
   { q: "How do I pay?", a: "Payments go through Paystack, in naira. You can pay with a card or the other options Paystack shows at checkout." },
-  { q: "Do I get an invoice?", a: "Your plan and its end date are shown in Settings → Subscription. If you need an invoice for your records, email us at support.healingnet@gmail.com." },
+  { q: "Do I get an invoice?", a: "Your plan and its end date are shown in Settings → Subscription. If you need an invoice for your records, email us at support@healingnetcare.com." },
   { q: "Can we cancel?", a: "Plans don't renew automatically. Each payment covers a month or a year. If you don't renew, paid features stop at the end of that period and your records are kept." },
   { q: "Do we need a card for the free trial?", a: "No. The 30-day EMR Essentials trial starts when you sign up, with no card needed." },
   { q: "How is my data protected?", a: "Records are encrypted and shared only with the patient's consent, using one-time share codes that expire in 15 minutes. HealingNet is built to follow the Nigeria Data Protection Act 2023." },
